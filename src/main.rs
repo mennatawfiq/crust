@@ -1,5 +1,6 @@
 use argh::FromArgs;
 mod parsers;
+mod request;
 
 #[derive(FromArgs, Debug)]
 /// crust is a tiny curl clone written in rust lang
@@ -36,4 +37,9 @@ fn main() {
 
     // parse the headers, if there. "Authorization: Bearer token"
     let headers = parsers::parse_headers(&args.headers);
+
+    let request =
+        request::generate_request(protocol, host, path, &args.body, &args.method, headers);
+
+    println!("request: {:?}", request);
 }
