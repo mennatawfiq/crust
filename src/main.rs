@@ -1,4 +1,5 @@
 use argh::FromArgs;
+mod parsers;
 
 #[derive(FromArgs, Debug)]
 /// crust is a tiny curl clone written in rust lang
@@ -28,4 +29,11 @@ fn main() {
     let args: Args = argh::from_env();
 
     println!("{:?}", args);
+
+    // parse the url: protocol, host, path. https://example.com/api
+    println!("{}", args.url);
+    let (protocol, host, path) = parsers::parse_url(&args.url);
+
+    // parse the headers, if there. "Authorization: Bearer token"
+    let headers = parsers::parse_headers(&args.headers);
 }
