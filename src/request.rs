@@ -17,19 +17,15 @@ pub fn generate_request(
     res += "Accept: */*\r\n";
     res += "Connection: close\r\n";
 
-    if method == "POST" || method == "PUT" {
-        if headers.len() > 0 {
-            for head in headers {
-                res += head;
-            }
-            res += "\r\n"
-        } else {
-            res += "Content-Type: application/json\r\n";
+    if method != "GET" {
+        for head in &headers {
+            res += head;
+            res += "\r\n";
         }
         if let Some(data_str) = body {
-            let data_bytes = data_str.as_bytes();
-            res += &format!("Content-Length: {}\r\n\r\n", data_bytes.len());
+            res += &format!("Content-Length: {}\r\n\r\n", data_str.len());
             res += data_str;
+        } else {
             res += "\r\n";
         }
     }
