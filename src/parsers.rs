@@ -1,18 +1,12 @@
 const DEFAULT_PORT: &str = "80";
 
-pub fn parse_url(url: &String) -> (&str, String, &str) {
+pub fn parse_url(url: &String) -> (String, &str) {
     let segments: Vec<&str> = url.split("://").collect();
 
-    let mut protocol = segments.get(0).unwrap();
+    let protocol = segments.get(0).unwrap();
 
-    if !["http", "https"].contains(protocol) {
+    if protocol != &"http" {
         panic!("Protocol: {protocol} is not supported");
-    }
-
-    if protocol == &"http" {
-        protocol = &"HTTP/1.1";
-    } else {
-        protocol = &"HTTP/2";
     }
 
     let segment = segments.get(1).unwrap();
@@ -44,7 +38,7 @@ pub fn parse_url(url: &String) -> (&str, String, &str) {
     };
     let socket_addr = format!("{}:{}", hostname, port);
 
-    (protocol, socket_addr, path)
+    (socket_addr, path)
 }
 
 pub fn parse_headers(headers: &Vec<String>) -> Vec<&str> {

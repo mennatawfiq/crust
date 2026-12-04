@@ -1,5 +1,4 @@
 pub fn generate_request(
-    protocol: &str,
     host: &str,
     path: &str,
     body: &Option<String>,
@@ -13,7 +12,7 @@ pub fn generate_request(
     };
     let method = &(*method.as_ref().unwrap_or(&default_method));
     let mut res = String::new();
-    res += &format!("{} /{} {}\r\n", method, path, protocol);
+    res += &format!("{} /{} HTTP/1.1\r\n", method, path);
     res += &format!("Host: {}\r\n", host);
     res += "Accept: */*\r\n";
     res += "Connection: close\r\n";

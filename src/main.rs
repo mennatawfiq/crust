@@ -37,13 +37,12 @@ fn main() {
     let args: Args = argh::from_env();
 
     // parse the url: protocol, host, path. https://example.com/api
-    let (protocol, socket_addr, path) = parsers::parse_url(&args.url);
+    let (socket_addr, path) = parsers::parse_url(&args.url);
 
     // parse the headers, if there
     let headers = parsers::parse_headers(&args.headers);
 
     let request = request::generate_request(
-        protocol,
         &socket_addr.as_str(),
         path,
         &args.body,
@@ -57,16 +56,14 @@ fn main() {
         Ok(mut stream) => {
             stream
                 .write_all(request.as_bytes())
-                .expect("Failed to make the request");
+                .expect("Failed to send the request");
 
-            // initialising the buffer and reading data from the stream
-            let mut buffer = [0; 1024];
+            let mut raw = Vec::new();
             stream
-                .read(&mut buffer)
-                .expect("Failed to read the response");
+                .read_to_end(&mut raw)
+                .expect("Failed to read the response"); // reads until server closes
 
-            // converting buffer data into a UTF-8 encoded string (lossy ensures invalid data can be truncated)
-            let response = String::from_utf8_lossy(&buffer[..]);
+            let response = String::from_utf8_lossy(&raw);
 
             // dividing the response headers and body
             let (response_header, response_data) = parsers::parse_resp(&response);
