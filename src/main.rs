@@ -36,10 +36,7 @@ struct Args {
 fn main() {
     let args: Args = argh::from_env();
 
-    println!("{:?}", args);
-
     // parse the url: protocol, host, path. https://example.com/api
-    println!("{}", args.url);
     let (protocol, socket_addr, path) = parsers::parse_url(&args.url);
 
     // parse the headers, if there
@@ -53,8 +50,6 @@ fn main() {
         &args.method,
         headers,
     );
-
-    println!("request: {:?}", request);
 
     let tcp_socket = TcpStream::connect(socket_addr);
 

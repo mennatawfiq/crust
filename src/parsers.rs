@@ -3,8 +3,6 @@ const DEFAULT_PORT: &str = "80";
 pub fn parse_url(url: &String) -> (&str, String, &str) {
     let segments: Vec<&str> = url.split("://").collect();
 
-    println!("{segments:?}");
-
     let mut protocol = segments.get(0).unwrap();
 
     if !["http", "https"].contains(protocol) {
@@ -17,14 +15,11 @@ pub fn parse_url(url: &String) -> (&str, String, &str) {
         protocol = &"HTTP/2";
     }
 
-    println!("{protocol}");
-
     let segment = segments.get(1).unwrap();
     if segment.len() == 0 {
         panic!("Not a valid URL");
     }
 
-    println!("{segment}");
     let subsegments = segment.split_once('/');
 
     let host: &str;
@@ -55,11 +50,9 @@ pub fn parse_url(url: &String) -> (&str, String, &str) {
 pub fn parse_headers(headers: &Vec<String>) -> Vec<&str> {
     let mut headers_arr: Vec<&str> = vec![];
     if headers.len() > 0 {
-        println!("{:?}", headers);
         for header in headers {
             headers_arr.push(header.as_str());
         }
-        println!("{:?}", headers_arr);
     }
     headers_arr
 }
