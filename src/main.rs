@@ -1,8 +1,11 @@
 use argh::FromArgs;
+use std::path;
 use std::{
+    fs::File,
     io::{Read, Write},
     net::TcpStream,
 };
+mod file_redirection;
 mod parsers;
 mod request;
 
@@ -27,7 +30,7 @@ struct Args {
 
     /// redirect output to file
     #[argh(option, short = 'o')]
-    file: Option<String>,
+    file: Option<path::PathBuf>, // relative path
 }
 
 fn main() {
@@ -67,17 +70,31 @@ fn main() {
                 .read(&mut buffer)
                 .expect("Failed to read the response");
 
-            // converts buffer data into a UTF-8 enccoded string (lossy ensures invalid data can be truncated).
+            // converting buffer data into a UTF-8 encoded string (lossy ensures invalid data can be truncated)
             let response = String::from_utf8_lossy(&buffer[..]);
 
             // dividing the response headers and body
             let (response_header, response_data) = parsers::parse_resp(&response);
             let lines = response_header.split("\r\n");
 
-            for line in lines {
-                println!("> {}", line)
+            match args.file {
+                Some(name) => {
+                    let mut file: File = file_redirection::get_file(&name);
+                    for line in lines {
+                        file.write(line.as_bytes())
+                            .expect("Failed to write to file");
+                        file.write(b"\r\n").expect("Failed to write to file");
+                    }
+                    file.write(response_data.as_bytes())
+                        .expect("Failed to write to file");
+                }
+                None => {
+                    for line in lines {
+                        println!("> {}", line)
+                    }
+                    println!("{:?}", response_data);
+                }
             }
-            println!("{:?}", response_data);
         }
         Err(e) => {
             panic!("Failed to establish connection: {}", e);
