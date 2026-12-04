@@ -6,7 +6,11 @@ pub fn generate_request(
     method: &Option<String>,
     headers: Vec<&str>,
 ) -> String {
-    let default_method = String::from("GET");
+    let default_method = if headers.len() > 0 {
+        String::from("POST")
+    } else {
+        String::from("GET")
+    };
     let method = &(*method.as_ref().unwrap_or(&default_method));
     let mut res = String::new();
     res += &format!("{} /{} {}\r\n", method, path, protocol);

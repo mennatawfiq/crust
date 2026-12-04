@@ -1,4 +1,8 @@
 use argh::FromArgs;
+use std::{
+    io::{Read, Write},
+    net::TcpStream,
+};
 mod parsers;
 mod request;
 
@@ -35,7 +39,7 @@ fn main() {
     println!("{}", args.url);
     let (protocol, socket_addr, path) = parsers::parse_url(&args.url);
 
-    // parse the headers, if there. "Authorization: Bearer token"
+    // parse the headers, if there
     let headers = parsers::parse_headers(&args.headers);
 
     let request = request::generate_request(
@@ -48,4 +52,28 @@ fn main() {
     );
 
     println!("request: {:?}", request);
+
+    let tcp_socket = TcpStream::connect(socket_addr);
+
+    match tcp_socket {
+        Ok(mut stream) => {
+            stream
+                .write_all(request.as_bytes())
+                .expect("Failed to make the request");
+
+            // initialising the buffer and reading data from the stream
+            let mut buffer = [0; 1024];
+            stream
+                .read(&mut buffer)
+                .expect("Failed to read the response");
+
+            // converts buffer data into a UTF-8 enccoded string (lossy ensures invalid data can be truncated)
+            let response = String::from_utf8_lossy(&buffer[..]);
+
+            println!("{:?}", response);
+        }
+        Err(e) => {
+            panic!("Failed to establish connection: {}", e);
+        }
+    }
 }
