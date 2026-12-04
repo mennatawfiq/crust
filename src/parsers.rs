@@ -63,3 +63,10 @@ pub fn parse_headers(headers: &Vec<String>) -> Vec<&str> {
     }
     headers_arr
 }
+
+pub fn parse_resp(resp: &str) -> (&str, &str) {
+    let (response_header, response_data) = resp
+        .split_once("\r\n\r\n")
+        .expect("Error couldn't split the response");
+    (response_header, response_data)
+}

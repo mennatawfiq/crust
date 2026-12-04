@@ -67,10 +67,17 @@ fn main() {
                 .read(&mut buffer)
                 .expect("Failed to read the response");
 
-            // converts buffer data into a UTF-8 enccoded string (lossy ensures invalid data can be truncated)
+            // converts buffer data into a UTF-8 enccoded string (lossy ensures invalid data can be truncated).
             let response = String::from_utf8_lossy(&buffer[..]);
 
-            println!("{:?}", response);
+            // dividing the response headers and body
+            let (response_header, response_data) = parsers::parse_resp(&response);
+            let lines = response_header.split("\r\n");
+
+            for line in lines {
+                println!("> {}", line)
+            }
+            println!("{:?}", response_data);
         }
         Err(e) => {
             panic!("Failed to establish connection: {}", e);
