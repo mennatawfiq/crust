@@ -33,13 +33,19 @@ fn main() {
 
     // parse the url: protocol, host, path. https://example.com/api
     println!("{}", args.url);
-    let (protocol, host, path) = parsers::parse_url(&args.url);
+    let (protocol, socket_addr, path) = parsers::parse_url(&args.url);
 
     // parse the headers, if there. "Authorization: Bearer token"
     let headers = parsers::parse_headers(&args.headers);
 
-    let request =
-        request::generate_request(protocol, host, path, &args.body, &args.method, headers);
+    let request = request::generate_request(
+        protocol,
+        &socket_addr.as_str(),
+        path,
+        &args.body,
+        &args.method,
+        headers,
+    );
 
     println!("request: {:?}", request);
 }

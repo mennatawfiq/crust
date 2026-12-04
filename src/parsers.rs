@@ -1,12 +1,20 @@
-pub fn parse_url(url: &String) -> (&str, &str, &str) {
+const DEFAULT_PORT: &str = "80";
+
+pub fn parse_url(url: &String) -> (&str, String, &str) {
     let segments: Vec<&str> = url.split("://").collect();
 
     println!("{segments:?}");
 
-    let protocol = segments.get(0).unwrap();
+    let mut protocol = segments.get(0).unwrap();
 
     if !["http", "https"].contains(protocol) {
         panic!("Protocol: {protocol} is not supported");
+    }
+
+    if protocol == &"http" {
+        protocol = &"HTTP/1.1";
+    } else {
+        protocol = &"HTTP/2";
     }
 
     println!("{protocol}");
@@ -34,7 +42,14 @@ pub fn parse_url(url: &String) -> (&str, &str, &str) {
 
     println!("{host}, {path}");
 
-    (protocol, host, path)
+    let (hostname, port) = if host.contains(":") {
+        panic!("Invalid hostname");
+    } else {
+        (host, DEFAULT_PORT)
+    };
+    let socket_addr = format!("{}:{}", hostname, port);
+
+    (protocol, socket_addr, path)
 }
 
 pub fn parse_headers(headers: &Vec<String>) -> Vec<&str> {
